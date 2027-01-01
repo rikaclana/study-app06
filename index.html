@@ -9,24 +9,27 @@
   <style>
     body {
       font-family: 'Inter', 'Noto Sans JP', sans-serif;
-      background-color: #f1f5f9;
-      color: #1e293b;
+      background-color: #f3f4f6;
+      color: #1f2937;
     }
-    .header-gradient {
-      background: linear-gradient(135deg, #1e3a5f 0%, #0f4c5c 100%);
+    .hero-gradient {
+      background: linear-gradient(135deg, #b01c43 0%, #7f1232 100%);
     }
-    .wine-gradient {
-      background: linear-gradient(135deg, #8b1538 0%, #6e102c 100%);
+    .wine-bg {
+      background-color: #8b1538;
     }
-    .mastery-bar {
-      background: linear-gradient(90deg, #0f766e 0%, #14b8a6 100%);
+    .wine-bg:hover {
+      background-color: #6e102c;
+    }
+    .wine-text {
+      color: #8b1538;
     }
     .choice-btn {
       transition: all 0.15s ease;
     }
     .choice-btn:not(:disabled):hover {
-      background-color: #f8fafc;
-      border-color: #0f4c5c;
+      background-color: #fff5f7;
+      border-color: #8b1538;
       transform: translateY(-1px);
     }
     .choice-btn:not(:disabled):active {
@@ -36,110 +39,171 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Full-width Header -->
-  <header class="header-gradient text-white shadow-md">
-    <div class="max-w-[680px] mx-auto px-4 py-5 text-center relative">
-      <button id="header-back-btn" onclick="showHome()" class="hidden absolute left-4 top-1/2 -translate-y-1/2 text-xs font-semibold bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-full transition">
-        ← 戻る
-      </button>
-      <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-snug">
-        こころ検定2級　試験対策_心理カウンセリング基本技法2
-      </h1>
-      <div class="mt-2">
-        <span class="inline-block px-3.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-semibold tracking-wider">
-          4択対策クイズ
-        </span>
+  <!-- Minimal Top Header Bar -->
+  <header class="w-full max-w-4xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between">
+    <div class="flex items-center gap-3 cursor-pointer" onclick="showHome()">
+      <div class="w-9 h-9 rounded-lg wine-bg text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+        4
+      </div>
+      <div>
+        <div class="text-sm font-bold text-gray-900 leading-tight">こころ検定2級 試験対策_心理カウンセリング基本技法2</div>
+        <div class="text-xs text-gray-500">4択対策クイズ（全103問）</div>
       </div>
     </div>
+    <button id="header-back-btn" onclick="showHome()" class="hidden text-xs font-semibold text-gray-600 bg-white border border-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-50 transition">
+      トップへ戻る
+    </button>
   </header>
 
   <!-- Main Container -->
-  <main class="flex-1 w-full max-w-[680px] mx-auto px-4 py-6 pb-12">
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-3 pb-12">
 
     <!-- HOME VIEW -->
-    <div id="home-view" class="space-y-4">
+    <div id="home-view" class="space-y-5">
 
-      <!-- 1. Mastery Progress Card -->
-      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
-        <div class="flex items-end justify-between mb-2.5">
-          <div class="text-sm sm:text-base font-bold text-slate-800">
-            全体の習熟度（全103問）
-          </div>
-          <div class="text-2xl sm:text-3xl font-extrabold text-[#0f766e] leading-none">
-            <span id="overall-percent">0</span>%
+      <!-- Hero Banner Card -->
+      <section class="relative overflow-hidden rounded-2xl hero-gradient text-white p-6 sm:p-8 shadow-md">
+        <!-- Faint large translucent "4" watermark -->
+        <div class="pointer-events-none select-none absolute right-4 -bottom-6 text-[160px] sm:text-[210px] font-black text-white opacity-10 leading-none">
+          4
+        </div>
+        <div class="relative z-10 max-w-2xl">
+          <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-white text-xs font-semibold tracking-wide mb-3">
+            4択クイズ形式・赤文字＆小テスト準拠
+          </span>
+          <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight mb-2">
+            こころ検定2級 試験対策_心理カウンセリング基本技法2
+          </h1>
+          <p class="text-xs sm:text-sm text-white/90 leading-relaxed">
+            第01章〜第08章の赤文字・重要語句と小テスト問題を4択化。スキマ時間の反復学習で合格を目指しましょう。
+          </p>
+        </div>
+      </section>
+
+      <!-- 3-Column Stats Cards Row -->
+      <section class="grid grid-cols-3 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 text-center shadow-sm border border-[#e5e7eb]">
+          <div class="text-xs text-gray-500 font-medium mb-1">累計回答数</div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-gray-900">
+            <span id="stat-total-answered">0</span><span class="text-xs sm:text-sm font-medium text-gray-500 ml-1">問</span>
           </div>
         </div>
-        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden mb-3">
-          <div id="overall-bar" class="h-full mastery-bar rounded-full transition-all duration-500" style="width: 0%;"></div>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 text-center shadow-sm border border-[#e5e7eb]">
+          <div class="text-xs text-gray-500 font-medium mb-1">累計正答率</div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-emerald-700">
+            <span id="stat-accuracy">0</span><span class="text-xs sm:text-sm font-medium text-gray-500 ml-0.5">%</span>
+          </div>
         </div>
-        <div class="flex items-center justify-between text-xs text-slate-500">
-          <span>習得済み：<strong id="overall-mastered" class="text-slate-700">0</strong> / 103問</span>
-          <button onclick="openResetModal()" class="underline hover:text-slate-800 transition">
-            学習履歴をリセット
+        <div class="bg-white rounded-2xl p-4 sm:p-5 text-center shadow-sm border border-[#e5e7eb]">
+          <div class="text-xs text-gray-500 font-medium mb-1">要復習（誤答）</div>
+          <div class="text-2xl sm:text-3xl font-extrabold wine-text">
+            <span id="stat-review-count">0</span><span class="text-xs sm:text-sm font-medium text-gray-500 ml-1">問</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Random Quiz Selection Card -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#e5e7eb]">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-1 h-5 rounded-full wine-bg shrink-0"></span>
+            <h2 class="text-sm sm:text-base font-extrabold text-gray-900">
+              全103問からランダム出題
+            </h2>
+          </div>
+          <span id="random-mastery-badge" class="shrink-0 text-xs font-bold px-3 py-1 rounded-full bg-rose-50 wine-text border border-rose-200">
+            習得率 0% (0/103)
+          </span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <button onclick="startAllRandomQuiz(10)" class="flex flex-col items-center justify-center p-4 rounded-xl bg-rose-50/60 hover:bg-rose-100/70 border border-rose-200/80 transition active:scale-[0.98]">
+            <span class="text-lg font-extrabold text-[#7f1232]">10問</span>
+            <span class="text-xs text-gray-600 mt-0.5">サクッと確認</span>
+          </button>
+          <button onclick="startAllRandomQuiz(20)" class="flex flex-col items-center justify-center p-4 rounded-xl bg-rose-50/60 hover:bg-rose-100/70 border border-rose-200/80 transition active:scale-[0.98]">
+            <span class="text-lg font-extrabold text-[#7f1232]">20問</span>
+            <span class="text-xs text-gray-600 mt-0.5">標準セット</span>
+          </button>
+          <button onclick="startAllRandomQuiz(50)" class="flex flex-col items-center justify-center p-4 rounded-xl bg-rose-50/60 hover:bg-rose-100/70 border border-rose-200/80 transition active:scale-[0.98]">
+            <span class="text-lg font-extrabold text-[#7f1232]">50問</span>
+            <span class="text-xs text-gray-600 mt-0.5">じっくり演習</span>
+          </button>
+          <button onclick="startAllRandomQuiz(103)" class="flex flex-col items-center justify-center p-4 rounded-xl wine-bg text-white shadow-sm transition active:scale-[0.98]">
+            <span class="text-lg font-extrabold">全103問</span>
+            <span class="text-xs text-white/90 mt-0.5">完全制覇</span>
           </button>
         </div>
       </section>
 
-      <!-- 2. Main Start Card (Burgundy/Wine Gradient) -->
-      <section class="wine-gradient rounded-2xl p-5 sm:p-6 text-white shadow-md">
-        <h2 class="text-lg sm:text-xl font-extrabold mb-1.5">4択対策クイズ</h2>
-        <p class="text-xs sm:text-sm text-white/90 leading-relaxed mb-5">
-          第01章〜第08章のテキスト赤文字語句と各章小テストから厳選した全103問。ランダムに20問出題します。
-        </p>
-        <button onclick="startAllRandomQuiz()" class="w-full bg-white text-[#6e102c] hover:bg-rose-50 font-bold text-sm sm:text-base py-3.5 px-5 rounded-full shadow-sm flex items-center justify-between transition active:scale-[0.98]">
-          <span>4択対策クイズを始める（全章20問）</span>
-          <span class="text-sm">▶</span>
-        </button>
-      </section>
-
-      <!-- 3. Review Wrong Answers Button (Amber/Orange) -->
-      <section>
-        <button id="review-btn" onclick="startReviewQuiz()" disabled class="w-full bg-[#d97706] hover:bg-[#b45309] disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base py-3.5 px-5 rounded-xl shadow-sm transition active:scale-[0.98]">
-          間違えた問題だけを4択復習（<span id="wrong-count">0</span>問）
-        </button>
-      </section>
-
-      <!-- 4. Chapter-by-Chapter Quiz List -->
-      <section class="pt-2">
-        <h2 class="text-sm sm:text-base font-bold text-slate-800 mb-3 px-1">
-          章別の4択対策クイズ（ランダム20問出題）
-        </h2>
-        <div id="chapter-list" class="space-y-2.5">
+      <!-- Chapter Selection Card -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#e5e7eb]">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="w-1 h-5 rounded-full wine-bg shrink-0"></span>
+          <h2 class="text-sm sm:text-base font-extrabold text-gray-900">
+            章別に出題（苦手克服）
+          </h2>
+        </div>
+        <div id="chapter-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <!-- Populated by JS -->
         </div>
       </section>
 
+      <!-- Review Incorrect Answers Card -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#e5e7eb] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5 mb-1">
+            <span class="w-1 h-5 rounded-full wine-bg shrink-0"></span>
+            <h2 class="text-sm sm:text-base font-extrabold text-gray-900">
+              間違えた問題だけ復習
+            </h2>
+          </div>
+          <p class="text-xs sm:text-sm text-gray-500">
+            過去に誤答した問題を抽出して4択で出題します。正解するとリストから外れます。
+          </p>
+        </div>
+        <button id="review-btn" onclick="startReviewQuiz()" disabled class="shrink-0 px-5 py-3 rounded-xl wine-bg disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm transition active:scale-[0.98]">
+          誤答はありません
+        </button>
+      </section>
+
+      <!-- Reset Link -->
+      <div class="text-center pt-2">
+        <button onclick="openResetModal()" class="text-xs text-gray-500 underline hover:text-gray-800 transition">
+          学習履歴・誤答データをリセットする
+        </button>
+      </div>
+
     </div>
 
     <!-- QUIZ VIEW -->
-    <div id="quiz-view" class="hidden space-y-4">
+    <div id="quiz-view" class="hidden space-y-4 mt-2">
       <!-- Progress Header -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#e5e7eb]">
         <div class="flex items-center justify-between text-xs sm:text-sm mb-2">
-          <span id="quiz-mode-badge" class="font-bold text-[#0f4c5c] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full text-xs">
+          <span id="quiz-mode-badge" class="font-bold wine-text bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full text-xs">
             全章ランダム
           </span>
-          <span class="font-bold text-slate-700">
+          <span class="font-bold text-gray-700">
             第 <span id="quiz-current-index">1</span> / <span id="quiz-total-count">20</span> 問
           </span>
         </div>
-        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-          <div id="quiz-progress-bar" class="h-full bg-[#0f4c5c] transition-all duration-300" style="width: 5%;"></div>
+        <div class="w-full h-2.5 bg-gray-200 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full wine-bg transition-all duration-300" style="width: 5%;"></div>
         </div>
       </div>
 
       <!-- Question Card -->
-      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-5">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#e5e7eb] space-y-5">
         <div class="flex items-center justify-between gap-2">
-          <span id="quiz-chapter-label" class="text-xs font-semibold text-slate-500">
-            第01章：心の健康とは
+          <span id="quiz-chapter-label" class="text-xs font-semibold text-gray-500">
+            第01章 心の健康とは
           </span>
           <span id="quiz-category-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full">
             赤文字
           </span>
         </div>
 
-        <p id="quiz-question-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed min-h-[60px]">
+        <p id="quiz-question-text" class="text-base sm:text-lg font-bold text-gray-900 leading-relaxed min-h-[60px]">
           問題文がここに表示されます。
         </p>
 
@@ -149,54 +213,54 @@
         </div>
 
         <!-- Feedback & Explanation -->
-        <div id="feedback-box" class="hidden pt-4 border-t border-slate-100 space-y-4">
+        <div id="feedback-box" class="hidden pt-4 border-t border-gray-100 space-y-4">
           <div id="feedback-banner" class="p-3.5 rounded-xl font-bold text-sm sm:text-base flex items-center gap-2">
             <span id="feedback-icon"></span>
             <span id="feedback-text"></span>
           </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
-            <div class="text-xs font-bold text-slate-500 mb-1">解説</div>
-            <p id="feedback-exp" class="text-sm text-slate-700 leading-relaxed"></p>
+          <div class="bg-gray-50 border border-gray-200 rounded-xl p-4">
+            <div class="text-xs font-bold text-gray-500 mb-1">解説</div>
+            <p id="feedback-exp" class="text-sm text-gray-700 leading-relaxed"></p>
           </div>
-          <button id="next-btn" onclick="nextQuestion()" class="w-full wine-gradient text-white font-bold text-sm sm:text-base py-3.5 rounded-xl shadow-sm transition active:scale-[0.98]">
+          <button id="next-btn" onclick="nextQuestion()" class="w-full hero-gradient text-white font-bold text-sm sm:text-base py-3.5 rounded-xl shadow-sm transition active:scale-[0.98]">
             次の問題へ ▶
           </button>
         </div>
       </div>
 
-      <p class="text-center text-xs text-slate-400">
+      <p class="text-center text-xs text-gray-400">
         キーボード操作：1〜4で回答 / Enterで次へ
       </p>
     </div>
 
     <!-- RESULT VIEW -->
-    <div id="result-view" class="hidden space-y-5">
-      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 text-center space-y-4">
-        <div class="text-xs font-bold text-slate-500 tracking-wider uppercase">RESULT</div>
-        <h2 class="text-2xl font-extrabold text-slate-800">クイズ結果</h2>
+    <div id="result-view" class="hidden space-y-5 mt-2">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#e5e7eb] text-center space-y-4">
+        <div class="text-xs font-bold text-gray-500 tracking-wider uppercase">RESULT</div>
+        <h2 class="text-2xl font-extrabold text-gray-900">クイズ結果</h2>
 
         <div class="py-2">
-          <div class="text-5xl font-black text-[#0f766e]">
+          <div class="text-5xl font-black wine-text">
             <span id="result-percent">0</span><span class="text-2xl font-bold ml-1">%</span>
           </div>
-          <div class="text-sm sm:text-base font-bold text-slate-600 mt-1">
+          <div class="text-sm sm:text-base font-bold text-gray-600 mt-1">
             <span id="result-correct">0</span> / <span id="result-total">20</span> 問正解
           </div>
         </div>
 
-        <p id="result-message" class="text-xs sm:text-sm text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-200">
+        <p id="result-message" class="text-xs sm:text-sm text-gray-600 bg-gray-50 rounded-xl p-3 border border-gray-200">
           学習履歴と習熟度が更新されました。
         </p>
 
         <div class="flex flex-col gap-2.5 pt-2">
-          <button id="result-review-btn" onclick="startReviewQuiz()" class="hidden w-full bg-[#d97706] hover:bg-[#b45309] text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition active:scale-[0.98]">
+          <button id="result-review-btn" onclick="startReviewQuiz()" class="hidden w-full wine-bg text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition active:scale-[0.98]">
             間違えた問題を復習する
           </button>
-          <button onclick="retrySameQuiz()" class="w-full bg-[#0f4c5c] hover:bg-[#0c3d4a] text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition active:scale-[0.98]">
+          <button onclick="retrySameQuiz()" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition active:scale-[0.98]">
             同じ設定でもう一度
           </button>
-          <button onclick="showHome()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm py-3.5 rounded-xl transition active:scale-[0.98]">
-            トップページへ戻る
+          <button onclick="showHome()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm py-3.5 rounded-xl transition active:scale-[0.98]">
+            トップへ戻る
           </button>
         </div>
       </div>
@@ -224,14 +288,14 @@
 
   <script>
     const CHAPTERS = [
-      { id: 1, title: "第01章：心の健康とは" },
-      { id: 2, title: "第02章：心理カウンセリングの定義" },
-      { id: 3, title: "第03章：心理カウンセリングの基礎知識" },
-      { id: 4, title: "第04章：心理カウンセリングの基礎倫理" },
-      { id: 5, title: "第05章：職務領域ごとの心理カウンセラーの役割" },
-      { id: 6, title: "第06章：精神分析療法" },
-      { id: 7, title: "第07章：来談者中心療法" },
-      { id: 8, title: "第08章：心理カウンセリング総論" }
+      { id: 1, title: "第01章 心の健康とは" },
+      { id: 2, title: "第02章 心理カウンセリングの定義" },
+      { id: 3, title: "第03章 心理カウンセリングの基礎知識" },
+      { id: 4, title: "第04章 心理カウンセリングの基礎倫理" },
+      { id: 5, title: "第05章 職務領域ごとの心理カウンセラーの役割" },
+      { id: 6, title: "第06章 精神分析療法" },
+      { id: 7, title: "第07章 来談者中心療法" },
+      { id: 8, title: "第08章 心理カウンセリング総論" }
     ];
 
     // 全103問データ
@@ -359,6 +423,8 @@
     const STORAGE_KEY = 'kokoro2_counseling_2_progress';
 
     let progress = {
+      totalAnswered: 0,
+      totalCorrect: 0,
       masteredIds: [],
       wrongIds: []
     };
@@ -366,6 +432,7 @@
     let currentSession = {
       mode: 'all', // 'all', 'chapter', 'review'
       chapterId: null,
+      count: 20,
       label: '',
       questions: [],
       index: 0,
@@ -379,6 +446,8 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          progress.totalAnswered = Number(parsed.totalAnswered) || 0;
+          progress.totalCorrect = Number(parsed.totalCorrect) || 0;
           progress.masteredIds = Array.isArray(parsed.masteredIds) ? parsed.masteredIds : [];
           progress.wrongIds = Array.isArray(parsed.wrongIds) ? parsed.wrongIds : [];
         }
@@ -407,132 +476,45 @@
     function updateHomeUI() {
       const total = QUESTIONS.length;
       const mastered = progress.masteredIds.length;
-      const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
-
-      document.getElementById('overall-percent').textContent = pct;
-      document.getElementById('overall-mastered').textContent = mastered;
-      document.getElementById('overall-bar').style.width = `${pct}%`;
-
+      const masteredPct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+      const acc = progress.totalAnswered > 0 ? Math.round((progress.totalCorrect / progress.totalAnswered) * 100) : 0;
       const wrongCount = progress.wrongIds.length;
-      document.getElementById('wrong-count').textContent = wrongCount;
-      document.getElementById('review-btn').disabled = wrongCount === 0;
 
-      // Render chapters
+      // 3-column stats cards
+      document.getElementById('stat-total-answered').textContent = progress.totalAnswered;
+      document.getElementById('stat-accuracy').textContent = acc;
+      document.getElementById('stat-review-count').textContent = wrongCount;
+
+      // Random section mastery badge
+      const randomBadge = document.getElementById('random-mastery-badge');
+      if (randomBadge) {
+        randomBadge.textContent = `習得率 ${masteredPct}% (${mastered}/${total})`;
+      }
+
+      // Review button
+      const reviewBtn = document.getElementById('review-btn');
+      if (wrongCount === 0) {
+        reviewBtn.disabled = true;
+        reviewBtn.textContent = '誤答はありません';
+      } else {
+        reviewBtn.disabled = false;
+        reviewBtn.textContent = `復習を開始する（${wrongCount}問）`;
+      }
+
+      // Render 2-column chapters grid
       const list = document.getElementById('chapter-list');
       list.innerHTML = '';
       CHAPTERS.forEach(ch => {
-        const chQuestions = QUESTIONS.filter(q => q.ch === ch.id);
-        const chTotal = chQuestions.length;
-        const chMastered = chQuestions.filter(q => progress.masteredIds.includes(q.id)).length;
-        const chPct = chTotal > 0 ? Math.round((chMastered / chTotal) * 100) : 0;
+        const chTotal = QUESTIONS.filter(q => q.ch === ch.id).length;
 
         const btn = document.createElement('button');
-        btn.className = 'w-full bg-white hover:bg-slate-50 border border-slate-200/80 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3 text-left transition active:scale-[0.99]';
+        btn.className = 'flex items-center justify-between px-4 py-3.5 rounded-xl bg-gray-50 hover:bg-gray-100 border border-[#e5e7eb] transition active:scale-[0.98] text-left';
         btn.onclick = () => startChapterQuiz(ch.id);
         btn.innerHTML = `
-          <div>
-            <div class="text-sm sm:text-base font-bold text-[#0f4c5c]">${ch.title}</div>
-            <div class="text-xs text-slate-500 mt-0.5">全${chTotal}問からランダムに最大20問出題</div>
-          </div>
-          <span class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-full ${chPct === 100 ? 'bg-teal-50 text-teal-700 border border-teal-200' : 'bg-sky-50 text-sky-700 border border-sky-200'}">
-            習得 ${chPct}% (${chMastered}/${chTotal})
-          </span>
+          <span class="text-sm font-bold text-gray-800 pr-2">${ch.title}</span>
+          <span class="shrink-0 text-xs font-semibold wine-text bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-full">全${chTotal}問</span>
         `;
         list.appendChild(btn);
-      });
-    }
-
-    function startAllRandomQuiz() {
-      const selected = shuffle(QUESTIONS).slice(0, 20);
-      beginSession('all', null, '全章ランダム（20問）', selected);
-    }
-
-    function startChapterQuiz(chId) {
-      const ch = CHAPTERS.find(c => c.id === chId);
-      const selected = shuffle(QUESTIONS.filter(q => q.ch === chId)).slice(0, 20);
-      beginSession('chapter', chId, ch ? ch.title : `第${chId}章`, selected);
-    }
-
-    function startReviewQuiz() {
-      const wrongQs = QUESTIONS.filter(q => progress.wrongIds.includes(q.id));
-      if (wrongQs.length === 0) return;
-      const selected = shuffle(wrongQs);
-      beginSession('review', null, `誤答復習モード（${selected.length}問）`, selected);
-    }
-
-    function retrySameQuiz() {
-      if (currentSession.mode === 'all') {
-        startAllRandomQuiz();
-      } else if (currentSession.mode === 'chapter') {
-        startChapterQuiz(currentSession.chapterId);
-      } else {
-        startReviewQuiz();
-      }
-    }
-
-    function beginSession(mode, chapterId, label, questions) {
-      currentSession = {
-        mode,
-        chapterId,
-        label,
-        questions,
-        index: 0,
-        correctCount: 0,
-        answered: false,
-        currentShuffledOpts: []
-      };
-
-      document.getElementById('home-view').classList.add('hidden');
-      document.getElementById('result-view').classList.add('hidden');
-      document.getElementById('quiz-view').classList.remove('hidden');
-      document.getElementById('header-back-btn').classList.remove('hidden');
-
-      document.getElementById('quiz-mode-badge').textContent = label;
-      document.getElementById('quiz-total-count').textContent = questions.length;
-
-      renderQuestion();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function renderQuestion() {
-      const q = currentSession.questions[currentSession.index];
-      const ch = CHAPTERS.find(c => c.id === q.ch);
-
-      document.getElementById('quiz-current-index').textContent = currentSession.index + 1;
-      const pct = ((currentSession.index + 1) / currentSession.questions.length) * 100;
-      document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
-
-      document.getElementById('quiz-chapter-label').textContent = ch ? ch.title : '';
-
-      const catBadge = document.getElementById('quiz-category-badge');
-      catBadge.textContent = q.cat;
-      if (q.cat === '赤文字') {
-        catBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
-      } else if (q.cat === '小テスト') {
-        catBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200';
-      } else {
-        catBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
-      }
-
-      document.getElementById('quiz-question-text').textContent = q.q;
-      document.getElementById('feedback-box').classList.add('hidden');
-
-      currentSession.answered = false;
-      currentSession.currentShuffledOpts = shuffle(q.opts);
-
-      const container = document.getElementById('choices-container');
-      container.innerHTML = '';
-      const labels = ['A', 'B', 'C', 'D'];
-      currentSession.currentShuffledOpts.forEach((optText, idx) => {
-        const btn = document.createElement('button');
-        btn.className = 'choice-btn w-full flex items-center gap-3 p-3.5 sm:p-4 rounded-xl border-2 border-slate-200 bg-white text-left font-medium text-sm sm:text-base text-slate-800';
-        btn.dataset.opt = optText;
-        btn.onclick = () => selectChoice(btn, optText);
-        btn.innerHTML = `
-          <span class="shrink-0 w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center">${labels[idx]}</span>
-          <span class="leading-snug">${optText}</span>
-        `;
-        container.appendChild(btn);
       });
     }
 
@@ -544,7 +526,9 @@
       const isCorrect = selectedText === q.ans;
 
       // Update progress
+      progress.totalAnswered += 1;
       if (isCorrect) {
+        progress.totalCorrect += 1;
         currentSession.correctCount += 1;
         if (!progress.masteredIds.includes(q.id)) {
           progress.masteredIds.push(q.id);
@@ -655,7 +639,7 @@
     }
 
     function confirmReset() {
-      progress = { masteredIds: [], wrongIds: [] };
+      progress = { totalAnswered: 0, totalCorrect: 0, masteredIds: [], wrongIds: [] };
       saveProgress();
       updateHomeUI();
       closeResetModal();

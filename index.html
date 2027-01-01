@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>こころ検定2級　試験対策_心理カウンセリング基本技法2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #f1f5f9;
+      color: #1e293b;
+    }
+    .header-gradient {
+      background: linear-gradient(135deg, #1e3a5f 0%, #0f4c5c 100%);
+    }
+    .wine-gradient {
+      background: linear-gradient(135deg, #8b1538 0%, #6e102c 100%);
+    }
+    .mastery-bar {
+      background: linear-gradient(90deg, #0f766e 0%, #14b8a6 100%);
+    }
+    .choice-btn {
+      transition: all 0.15s ease;
+    }
+    .choice-btn:not(:disabled):hover {
+      background-color: #f8fafc;
+      border-color: #0f4c5c;
+      transform: translateY(-1px);
+    }
+    .choice-btn:not(:disabled):active {
+      transform: scale(0.99);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Full-width Header -->
+  <header class="header-gradient text-white shadow-md">
+    <div class="max-w-[680px] mx-auto px-4 py-5 text-center relative">
+      <button id="header-back-btn" onclick="showHome()" class="hidden absolute left-4 top-1/2 -translate-y-1/2 text-xs font-semibold bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-full transition">
+        ← 戻る
+      </button>
+      <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-snug">
+        こころ検定2級　試験対策_心理カウンセリング基本技法2
+      </h1>
+      <div class="mt-2">
+        <span class="inline-block px-3.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-semibold tracking-wider">
+          4択対策クイズ
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 w-full max-w-[680px] mx-auto px-4 py-6 pb-12">
+
+    <!-- HOME VIEW -->
+    <div id="home-view" class="space-y-4">
+
+      <!-- 1. Mastery Progress Card -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <div class="flex items-end justify-between mb-2.5">
+          <div class="text-sm sm:text-base font-bold text-slate-800">
+            全体の習熟度（全103問）
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-[#0f766e] leading-none">
+            <span id="overall-percent">0</span>%
+          </div>
+        </div>
+        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden mb-3">
+          <div id="overall-bar" class="h-full mastery-bar rounded-full transition-all duration-500" style="width: 0%;"></div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <span>習得済み：<strong id="overall-mastered" class="text-slate-700">0</strong> / 103問</span>
+          <button onclick="openResetModal()" class="underline hover:text-slate-800 transition">
+            学習履歴をリセット
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. Main Start Card (Burgundy/Wine Gradient) -->
+      <section class="wine-gradient rounded-2xl p-5 sm:p-6 text-white shadow-md">
+        <h2 class="text-lg sm:text-xl font-extrabold mb-1.5">4択対策クイズ</h2>
+        <p class="text-xs sm:text-sm text-white/90 leading-relaxed mb-5">
+          第01章〜第08章のテキスト赤文字語句と各章小テストから厳選した全103問。ランダムに20問出題します。
+        </p>
+        <button onclick="startAllRandomQuiz()" class="w-full bg-white text-[#6e102c] hover:bg-rose-50 font-bold text-sm sm:text-base py-3.5 px-5 rounded-full shadow-sm flex items-center justify-between transition active:scale-[0.98]">
+          <span>4択対策クイズを始める（全章20問）</span>
+          <span class="text-sm">▶</span>
+        </button>
+      </section>
+
+      <!-- 3. Review Wrong Answers Button (Amber/Orange) -->
+      <section>
+        <button id="review-btn" onclick="startReviewQuiz()" disabled class="w-full bg-[#d97706] hover:bg-[#b45309] disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base py-3.5 px-5 rounded-xl shadow-sm transition active:scale-[0.98]">
+          間違えた問題だけを4択復習（<span id="wrong-count">0</span>問）
+        </button>
+      </section>
+
+      <!-- 4. Chapter-by-Chapter Quiz List -->
+      <section class="pt-2">
+        <h2 class="text-sm sm:text-base font-bold text-slate-800 mb-3 px-1">
+          章別の4択対策クイズ（ランダム20問出題）
+        </h2>
+        <div id="chapter-list" class="space-y-2.5">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+    </div>
+
+    <!-- QUIZ VIEW -->
+    <div id="quiz-view" class="hidden space-y-4">
+      <!-- Progress Header -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between text-xs sm:text-sm mb-2">
+          <span id="quiz-mode-badge" class="font-bold text-[#0f4c5c] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full text-xs">
+            全章ランダム
+          </span>
+          <span class="font-bold text-slate-700">
+            第 <span id="quiz-current-index">1</span> / <span id="quiz-total-count">20</span> 問
+          </span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-[#0f4c5c] transition-all duration-300" style="width: 5%;"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <span id="quiz-chapter-label" class="text-xs font-semibold text-slate-500">
+            第01章：心の健康とは
+          </span>
+          <span id="quiz-category-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full">
+            赤文字
+          </span>
+        </div>
+
+        <p id="quiz-question-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed min-h-[60px]">
+          問題文がここに表示されます。
+        </p>
+
+        <!-- 4 Choices -->
+        <div id="choices-container" class="space-y-3">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Feedback & Explanation -->
+        <div id="feedback-box" class="hidden pt-4 border-t border-slate-100 space-y-4">
+          <div id="feedback-banner" class="p-3.5 rounded-xl font-bold text-sm sm:text-base flex items-center gap-2">
+            <span id="feedback-icon"></span>
+            <span id="feedback-text"></span>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <div class="text-xs font-bold text-slate-500 mb-1">解説</div>
+            <p id="feedback-exp" class="text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+          <button id="next-btn" onclick="nextQuestion()" class="w-full wine-gradient text-white font-bold text-sm sm:text-base py-3.5 rounded-xl shadow-sm transition active:scale-[0.98]">
+            次の問題へ ▶
+          </button>
+        </div>
+      </div>
+
+      <p class="text-center text-xs text-slate-400">
+        キーボード操作：1〜4で回答 / Enterで次へ
+      </p>
+    </div>
+
+    <!-- RESULT VIEW -->
+    <div id="result-view" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 text-center space-y-4">
+        <div class="text-xs font-bold text-slate-500 tracking-wider uppercase">RESULT</div>
+        <h2 class="text-2xl font-extrabold text-slate-800">クイズ結果</h2>
+
+        <div class="py-2">
+          <div class="text-5xl font-black text-[#0f766e]">
+            <span id="result-percent">0</span><span class="text-2xl font-bold ml-1">%</span>
+          </div>
+          <div class="text-sm sm:text-base font-bold text-slate-600 mt-1">
+            <span id="result-correct">0</span> / <span id="result-total">20</span> 問正解
+          </div>
+        </div>
+
+        <p id="result-message" class="text-xs sm:text-sm text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-200">
+          学習履歴と習熟度が更新されました。
+        </p>
+
+        <div class="flex flex-col gap-2.5 pt-2">
+          <button id="result-review-btn" onclick="startReviewQuiz()" class="hidden w-full bg-[#d97706] hover:bg-[#b45309] text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition active:scale-[0.98]">
+            間違えた問題を復習する
+          </button>
+          <button onclick="retrySameQuiz()" class="w-full bg-[#0f4c5c] hover:bg-[#0c3d4a] text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition active:scale-[0.98]">
+            同じ設定でもう一度
+          </button>
+          <button onclick="showHome()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm py-3.5 rounded-xl transition active:scale-[0.98]">
+            トップページへ戻る
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <h3 class="text-lg font-bold text-slate-800">学習履歴のリセット</h3>
+      <p class="text-sm text-slate-600 leading-relaxed">
+        全体の習熟度、章別の習得状況、および間違えた問題リストをすべてリセットしますか？この操作は取り消せません。
+      </p>
+      <div class="flex gap-3 justify-end pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-medium text-sm hover:bg-slate-200 transition">
+          キャンセル
+        </button>
+        <button onclick="confirmReset()" class="px-4 py-2 rounded-xl bg-[#8b1538] text-white font-bold text-sm hover:bg-[#6e102c] transition">
+          リセットする
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHAPTERS = [
+      { id: 1, title: "第01章：心の健康とは" },
+      { id: 2, title: "第02章：心理カウンセリングの定義" },
+      { id: 3, title: "第03章：心理カウンセリングの基礎知識" },
+      { id: 4, title: "第04章：心理カウンセリングの基礎倫理" },
+      { id: 5, title: "第05章：職務領域ごとの心理カウンセラーの役割" },
+      { id: 6, title: "第06章：精神分析療法" },
+      { id: 7, title: "第07章：来談者中心療法" },
+      { id: 8, title: "第08章：心理カウンセリング総論" }
+    ];
+
+    // 全103問データ
+    const QUESTIONS = [
+      // 第01章：心の健康とは（全5問）
+      { id: 1, ch: 1, cat: "小テスト", q: "WHO（世界保健機関）が定義している健康の要素として、身体的、精神的とあと1つの要素は何か。", ans: "社会的", opts: ["社会的", "経済的", "文化的", "遺伝的"], exp: "WHO（1947年）は健康を「身体的・精神的・社会的」の3要素が全て満たされた状態と定義しています。" },
+      { id: 2, ch: 1, cat: "小テスト", q: "WHO（世界保健機関）が定義している精神的健康の種類はいくつか。", ans: "5種類", opts: ["5種類", "3種類", "4種類", "6種類"], exp: "①文化的標準、②時代的標準、③希少性、④適応・不適応、⑤主観的感覚の5種類です。" },
+      { id: 3, ch: 1, cat: "小テスト", q: "統合失調症は当初、何という病名だったか。", ans: "早発性痴呆", opts: ["早発性痴呆", "精神分裂病", "躁うつ病", "ヒステリー"], exp: "現在「統合失調症」とよばれる疾患は、当初「早発性痴呆」とよばれていました。" },
+      { id: 4, ch: 1, cat: "小テスト", q: "有病率が比較的高いとされている精神疾患とは何か。", ans: "うつ病", opts: ["うつ病", "統合失調症", "双極性障害", "認知症"], exp: "うつ病は比較的有病率が高いとされていますが、日常で頻繁に陥る常態ではなく希少性の高い状態です。" },
+      { id: 5, ch: 1, cat: "小テスト", q: "心理検査の結果は、精神的健康のどのカテゴリーに含まれるものか。", ans: "主観的感覚", opts: ["主観的感覚", "文化的標準", "時代的標準", "希少性"], exp: "クライアントの訴えや心理検査で自覚症状として報告される状態は「主観的感覚」に基づいています。" },
+
+      // 第02章：心理カウンセリングの定義（全16問）
+      { id: 6, ch: 2, cat: "赤文字", q: "1879年にドイツのライプツィヒ大学で心理学実験室を開設した科学的な心理学の幕開けを告げた人物は誰か。", ans: "ヴィルヘルム・ヴント", opts: ["ヴィルヘルム・ヴント", "ライトナー・ウィトマー", "ジグムント・フロイト", "カール・ロジャーズ"], exp: "1879年、ドイツのライプツィヒ大学に心理学実験室を開設したことで科学的な心理学が始まりました。" },
+      { id: 7, ch: 2, cat: "赤文字", q: "1896年にアメリカで心理診療所を設立し、初めて「臨床心理学」という言葉を使った人物は誰か。", ans: "ライトナー・ウィトマー", opts: ["ライトナー・ウィトマー", "ヴィルヘルム・ヴント", "アーロン・ベック", "アルバート・エリス"], exp: "ヴントのもとで博士号を取得したウィトマーが1896年に心理診療所を設立し臨床心理学を始めました。" },
+      { id: 8, ch: 2, cat: "赤文字", q: "オーストリアのウィーンで精神分析の理論構築とその応用である精神分析療法を創始した人物は誰か。", ans: "ジグムント・フロイト", opts: ["ジグムント・フロイト", "カール・グスタフ・ユング", "アルフレッド・アドラー", "エリック・バーン"], exp: "精神科医であったフロイトが1900年代初頭に精神分析療法を本格的に開始しました。" },
+      { id: 9, ch: 2, cat: "赤文字", q: "ジグムント・フロイトが創始した、無意識の深層を研究し応用する心理療法は何か。", ans: "精神分析療法", opts: ["精神分析療法", "行動療法", "認知療法", "来談者中心療法"], exp: "心理療法の歴史は1900年代初頭の精神分析療法からスタートしました。" },
+      { id: 10, ch: 2, cat: "赤文字", q: "カール・ロジャーズが創始した、非指示的な心理カウンセリング手法を基本とする心理療法は何か。", ans: "来談者中心療法", opts: ["来談者中心療法", "精神分析療法", "行動療法", "認知行動療法"], exp: "ロジャーズが創始した非指示的アプローチが、現在のカウンセリングの基本である来談者中心療法です。" },
+      { id: 11, ch: 2, cat: "赤文字", q: "学習心理学における刺激と反応の関連性を応用した心理療法は何か。", ans: "行動療法", opts: ["行動療法", "精神分析療法", "人間性心理学", "フォーカシング"], exp: "動物実験から人間への実験まで、学習心理学（行動分析学）の知見を応用した療法です。" },
+      { id: 12, ch: 2, cat: "赤文字", q: "第二次世界大戦中に心的外傷後ストレス障害の治療に従事した南アフリカの精神科医で、行動療法の創始者の1人は誰か。", ans: "ジョセフ・ウォルピ", opts: ["ジョセフ・ウォルピ", "ハンス・ユルゲン・アイゼンク", "アーノルド・ラザラス", "ドナルド・マイケンバウム"], exp: "ウォルピは戦争神経症（現在のPTSD）の治療で学習心理学を応用しました。" },
+      { id: 13, ch: 2, cat: "赤文字", q: "アメリカの精神科医アーロン・ベックが確立し、認知のゆがみにアプローチする心理療法は何か。", ans: "認知療法", opts: ["認知療法", "行動療法", "精神分析療法", "来談者中心療法"], exp: "ベックはうつ病やパニック症の治療・支援を目的とした認知療法を確立しました。" },
+      { id: 14, ch: 2, cat: "赤文字", q: "1970年代から確立された、行動療法と認知療法が融合した心理療法は何か。", ans: "認知行動療法", opts: ["認知行動療法", "精神分析療法", "来談者中心療法", "交流分析"], exp: "科学的根拠に基づいた行動療法と認知療法の技法を効果的に組み合わせた心理療法です。" },
+      { id: 15, ch: 2, cat: "赤文字", q: "アルバート・エリスが創始した心理療法は何か。", ans: "論理療法", opts: ["論理療法", "認知療法", "自己教示訓練", "ストレス免疫訓練"], exp: "エリスは人間の認知機能を応用する論理療法を創始しました。" },
+      { id: 16, ch: 2, cat: "赤文字", q: "カナダの心理学者ドナルド・マイケンバウムが体系化した、ストレスへの対処法は何か。", ans: "ストレス免疫訓練", opts: ["ストレス免疫訓練", "自己教示訓練", "系統的脱感作法", "暴露療法"], exp: "マイケンバウムは自己教示訓練のほか、ストレス免疫訓練を創始・体系化させました。" },
+      { id: 17, ch: 2, cat: "小テスト", q: "科学的な心理学の幕開けに強い影響を及ぼした心理学者は誰か。", ans: "ヴィルヘルム・ヴント", opts: ["ヴィルヘルム・ヴント", "ジグムント・フロイト", "ライトナー・ウィトマー", "カール・ロジャーズ"], exp: "1879年にライプツィヒ大学に心理学実験室を開設したヴントです。" },
+      { id: 18, ch: 2, cat: "小テスト", q: "行動療法の創始者の1人である南アフリカの精神科医は誰か。", ans: "ジョセフ・ウォルピ", opts: ["ジョセフ・ウォルピ", "アーロン・ベック", "ドナルド・マイケンバウム", "アブラハム・マズロー"], exp: "南アフリカの精神科医ジョセフ・ウォルピです。" },
+      { id: 19, ch: 2, cat: "小テスト", q: "1960年代に台頭してきた基礎心理学の分野は何か。", ans: "認知心理学", opts: ["認知心理学", "学習心理学", "生理心理学", "社会心理学"], exp: "1960年代に入ると認知心理学が台頭し始め、認知療法の確立につながりました。" },
+      { id: 20, ch: 2, cat: "小テスト", q: "カナダの心理学者ドナルド・マイケンバウムが創始・体系化させた訓練方法は何か。", ans: "ストレス免疫訓練", opts: ["ストレス免疫訓練", "認知再構成法", "バイオフィードバック", "自律訓練法"], exp: "ストレスへの対処法として体系化させたストレス免疫訓練です。" },
+      { id: 21, ch: 2, cat: "小テスト", q: "現在も医師・心理カウンセラー・セラピストの取るべき基本的態度の中心となっている心理療法は何か。", ans: "来談者中心療法", opts: ["来談者中心療法", "精神分析療法", "認知行動療法", "行動療法"], exp: "カール・ロジャーズが確立した来談者中心療法の考え方が基本的態度として重視されています。" },
+
+      // 第03章：心理カウンセリングの基礎知識（全12問）
+      { id: 22, ch: 3, cat: "赤文字", q: "日本国内における心理カウンセラーの国家資格は何か。", ans: "公認心理師", opts: ["公認心理師", "臨床心理士", "メンタルケア心理士", "精神保健福祉士"], exp: "公認心理師は国家資格であり、メンタルケア心理士等は民間資格です。" },
+      { id: 23, ch: 3, cat: "赤文字", q: "心理カウンセリングで積極的にクライアントに耳を傾ける態度は何か。", ans: "傾聴", opts: ["傾聴", "受容", "共感", "分析"], exp: "積極的に耳を傾け、単なる情報収集から意味のある情報へ変換する態度が傾聴です。" },
+      { id: 24, ch: 3, cat: "赤文字", q: "心理カウンセリングにおける最初のセッションを何と呼ぶか。", ans: "インテーク面接", opts: ["インテーク面接", "フォローアップ", "アセスメント", "リファー"], exp: "初回面接ともよばれ、進め方や料金の説明、受理・不受理の判断を行います。" },
+      { id: 25, ch: 3, cat: "赤文字", q: "心理カウンセラーとクライアントとの間に築かれる信頼関係を何と呼ぶか。", ans: "ラポール（ラポート）", opts: ["ラポール（ラポート）", "転移", "カタルシス", "フェルトセンス"], exp: "治療・支援を円滑に進めるために必須となる信頼関係です。" },
+      { id: 26, ch: 3, cat: "赤文字", q: "心理カウンセリングにおける情報の収集と分析などを総称する用語は何か。", ans: "心理アセスメント", opts: ["心理アセスメント", "心理検査", "インテーク面接", "スーパービジョン"], exp: "心理検査の実施・採点・解釈だけでなく、直接的コミュニケーションによる情報収集も含みます。" },
+      { id: 27, ch: 3, cat: "赤文字", q: "心理カウンセリングで注意を払わなければならない、感情に関する言葉は何か。", ans: "感情語", opts: ["感情語", "専門用語", "象徴語", "キーワード"], exp: "嬉しい・辛い・不安・罪悪感など、感情を表す言葉に特に注意を払います。" },
+      { id: 28, ch: 3, cat: "赤文字", q: "薬物療法が必要な場合など、他の専門家に依頼・連携することを何と呼ぶか。", ans: "リファー", opts: ["リファー", "アセスメント", "インテーク", "ターミネーション"], exp: "英語のrefer（頼る）に由来し、精神科医など他の専門家へつなぐことを指します。" },
+      { id: 29, ch: 3, cat: "小テスト", q: "日本における心理カウンセラーの国家資格の名称は何か。", ans: "公認心理師", opts: ["公認心理師", "臨床心理士", "産業カウンセラー", "メンタルケア心理士"], exp: "国家資格の名称は「公認心理師」です。" },
+      { id: 30, ch: 3, cat: "小テスト", q: "心理カウンセリングにおいて積極的にクライアントの話に耳を傾けるという態度を何と呼ぶか。", ans: "傾聴", opts: ["傾聴", "受容", "反射", "明確化"], exp: "積極的にクライアントの話に耳を傾ける態度は「傾聴」です。" },
+      { id: 31, ch: 3, cat: "小テスト", q: "人間の心理的な過程において、知覚の次にあるのは何か。", ans: "認知", opts: ["認知", "感情", "行動", "記憶"], exp: "知覚→認知（判断・評価）→感情→行動という流れになります。" },
+      { id: 32, ch: 3, cat: "小テスト", q: "心理カウンセリングにおける最初のセッションのことを何と呼ぶか。", ans: "インテーク面接", opts: ["インテーク面接", "ラポール形成", "心理アセスメント", "フォローアップ"], exp: "最初のセッションは「インテーク面接」です。" },
+      { id: 33, ch: 3, cat: "小テスト", q: "セッションの頻度を極力減らした上で、その後の状態を定期的に観察することを何と呼ぶか。", ans: "フォローアップ", opts: ["フォローアップ", "リファー", "終結", "インテーク"], exp: "再発の可能性もあるため、完全に終結する前に定期観察する「フォローアップ」を行います。" },
+
+      // 第04章：心理カウンセリングの基礎倫理（全9問）
+      { id: 34, ch: 4, cat: "赤文字", q: "心理カウンセリングにおいて、クライアントに事前に行う「説明と同意」を何と呼ぶか。", ans: "インフォームド・コンセント", opts: ["インフォームド・コンセント", "コンサルテーション", "スーパービジョン", "アセスメント"], exp: "本人の自己決定が困難な場合は保護者または後見人に対して実施し、同意書を取り交わします。" },
+      { id: 35, ch: 4, cat: "赤文字", q: "心理カウンセリング中に知り得た個人情報を原則として第三者へ開示してはならない義務は何か。", ans: "守秘義務", opts: ["守秘義務", "報告義務", "説明責任", "善管注意義務"], exp: "機密レベルの高い個人情報を保護するための非常に重要な義務です。" },
+      { id: 36, ch: 4, cat: "赤文字", q: "守秘義務の例外として、クライアント本人から他領域の専門家などに開示してほしいという要請があった場合を何というか。", ans: "自発的情報開示の要請があった場合", opts: ["自発的情報開示の要請があった場合", "医療過誤訴訟が発生した場合", "虐待の可能性が疑われた場合", "自傷他害の可能性が疑われた場合"], exp: "クライアント本人の意向を尊重するための守秘義務の例外の1つです。" },
+      { id: 37, ch: 4, cat: "赤文字", q: "守秘義務の例外として、クライアントが自身を傷つけたり他者に危害を加える可能性がある場合を何というか。", ans: "自傷他害の可能性が疑われた場合", opts: ["自傷他害の可能性が疑われた場合", "虐待の可能性が疑われた場合", "医療過誤訴訟が発生した場合", "自発的情報開示の要請があった場合"], exp: "他害には身体的・精神的なものだけでなく、経済的な損害も含まれます。" },
+      { id: 38, ch: 4, cat: "小テスト", q: "一般的に倫理とはどのように定義されるものか。", ans: "個人や集団によって受け入れられている道徳的に正しい行為に関する規則", opts: ["個人や集団によって受け入れられている道徳的に正しい行為に関する規則", "法律で定められた罰則のある規則", "医学的に効果が実証された治療手順", "心理カウンセラーの個人的信条"], exp: "小テスト1の定義の通りです。" },
+      { id: 39, ch: 4, cat: "小テスト", q: "心理カウンセリングにおける守秘義務の例外に「含まれる」ものはどれか。", ans: "自発的情報開示の要請", opts: ["自発的情報開示の要請", "家族からの問い合わせ", "職場の上司からの照会", "知人への雑談での共有"], exp: "守秘義務の例外4つの1つ「自発的情報開示の要請」です。" },
+      { id: 40, ch: 4, cat: "小テスト", q: "心理カウンセリングにおける守秘義務の例外に「含まれる」ものはどれか。", ans: "医療過誤訴訟の発生", opts: ["医療過誤訴訟の発生", "友人との情報交換", "SNSでの匿名事例投稿", "学会以外での勉強会発表"], exp: "守秘義務の例外4つの1つ「医療過誤訴訟の発生」です。" },
+      { id: 41, ch: 4, cat: "小テスト", q: "心理カウンセリングにおける守秘義務の例外に「含まれる」ものはどれか。", ans: "虐待の可能性", opts: ["虐待の可能性", "軽度の職場不適応", "恋愛の悩み", "転職の相談"], exp: "クライアントが被害者・加害者どちらの場合も例外に含まれます。" },
+      { id: 42, ch: 4, cat: "小テスト", q: "心理カウンセリングにおける守秘義務の例外に「含まれる」ものはどれか。", ans: "自傷他害の可能性", opts: ["自傷他害の可能性", "過去の一時的な落ち込み", "軽度の不眠", "将来の不安"], exp: "守秘義務の例外4つの1つ「自傷他害の可能性」です。" },
+
+      // 第05章：職務領域ごとの心理カウンセラーの役割（全8問）
+      { id: 43, ch: 5, cat: "赤文字", q: "医療機関において医師をリーダーとし、各専門スタッフが連携して治療・支援を行う形式を何というか。", ans: "チーム医療", opts: ["チーム医療", "コンサルテーション", "グループワーク", "ソーシャルワーク"], exp: "医師がリーダーとなりますが、他の専門スタッフとの立場は「同等」です。" },
+      { id: 44, ch: 5, cat: "赤文字", q: "教育領域（小学校・中学校・高校など）で心理カウンセラーが従事することが多い職種名は何か。", ans: "スクールカウンセラー", opts: ["スクールカウンセラー", "産業カウンセラー", "臨床心理士", "児童福祉司"], exp: "教育領域ではスクールカウンセラーとして、教師の方針を受けて活動します。" },
+      { id: 45, ch: 5, cat: "赤文字", q: "スクールカウンセラーが教師など他の専門家へ専門的なアドバイスを行う業務を何というか。", ans: "コンサルテーション", opts: ["コンサルテーション", "スーパービジョン", "リファー", "インテーク"], exp: "他領域の専門家への専門的なアドバイスを行う業務をコンサルテーションといいます。" },
+      { id: 46, ch: 5, cat: "小テスト", q: "チーム医療においてチームリーダーとなるのは誰か。", ans: "医師", opts: ["医師", "看護師", "心理カウンセラー", "薬剤師"], exp: "診断や処方など医師のみが法的に可能な業務が治療の基盤となるため、医師がリーダーとなります。" },
+      { id: 47, ch: 5, cat: "小テスト", q: "教育領域において、心理カウンセラーが従事することが多いのは何か。", ans: "スクールカウンセラー", opts: ["スクールカウンセラー", "保健師", "養護教諭", "精神保健福祉士"], exp: "小・中・高校などでスクールカウンセラーとして業務を実施することが多いです。" },
+      { id: 48, ch: 5, cat: "小テスト", q: "2015年から義務化された産業領域に関する制度は何か。", ans: "ストレスチェック", opts: ["ストレスチェック", "定期健康診断", "産業医面談", "メンタルヘルス研修"], exp: "2015年のストレスチェック義務化を受け、産業領域のメンタルヘルス対策が注目されています。" },
+      { id: 49, ch: 5, cat: "小テスト", q: "福祉領域において、心理カウンセラーが治療・支援で重要な役割を担うことがある高齢化に伴う精神疾患は何か。", ans: "認知症", opts: ["認知症", "統合失調症", "うつ病", "パニック障害"], exp: "認知症はDSM-5にも診断基準が掲載されている精神疾患の一種です。" },
+      { id: 50, ch: 5, cat: "小テスト", q: "公認心理師・臨床心理士が独立開業した場合に、1年以内に約何％が廃業・倒産・業種転換するとされているか。", ans: "約90％", opts: ["約90％", "約50％", "約30％", "約70％"], exp: "独立開業は極めて困難であり、1年以内に約90％が廃業・倒産・業種転換するとされています。" },
+
+      // 第06章：精神分析療法（全27問）
+      { id: 51, ch: 6, cat: "赤文字", q: "精神分析療法の創始者で、無意識の深層を研究する科学として精神分析を定義した人物は誰か。", ans: "ジグムント・フロイト", opts: ["ジグムント・フロイト", "カール・グスタフ・ユング", "アルフレッド・アドラー", "メラニー・クライン"], exp: "小児神経学者・神経解剖学者であったフロイトが創始しました。" },
+      { id: 52, ch: 6, cat: "赤文字", q: "抑圧されていた情緒的エネルギーが解放され、心の緊張が解けることを何と呼ぶか。", ans: "カタルシス", opts: ["カタルシス", "抑圧", "投影", "昇華"], exp: "ギリシャ語に由来する概念で、フロイトはヒステリー治療で重視しました。" },
+      { id: 53, ch: 6, cat: "赤文字", q: "寝椅子に仰臥し、自然に頭に思い浮かぶことをそのまま話すよう促す古典的な精神分析技法は何か。", ans: "自由連想法", opts: ["自由連想法", "夢分析", "催眠療法", "箱庭療法"], exp: "無意識に抑圧されているものを意識化し、自己洞察を深める技法です。" },
+      { id: 54, ch: 6, cat: "赤文字", q: "睡眠中の夢を無意識を知る素材として解釈するアプローチを何と呼ぶか。", ans: "夢分析", opts: ["夢分析", "自由連想法", "交流分析", "遊戯療法"], exp: "夢の内容は超自我の検閲を受けて変化しているため、解釈によって明らかにします。" },
+      { id: 55, ch: 6, cat: "赤文字", q: "精神分析学における中核的概念で、生きていく上での性的エネルギー（性的衝動）を指す言葉は何か。", ans: "リビドー", opts: ["リビドー", "エロス", "カタルシス", "自我"], exp: "生まれつき誰にでも備わっており、子どもも小児性欲として持っているとされます。" },
+      { id: 56, ch: 6, cat: "赤文字", q: "乳幼児期から思春期以降までの発達段階に応じた心理的・性的発達理論を何と呼ぶか。", ans: "心理-性的発達理論", opts: ["心理-性的発達理論", "分離個体化理論", "欲求階層説", "認知発達理論"], exp: "口唇期・肛門期・男根期・潜伏期・性器期の5段階から構成されます。" },
+      { id: 57, ch: 6, cat: "赤文字", q: "特定の段階（口唇期・肛門期など）でリビドーが停滞してしまうことを何と呼ぶか。", ans: "固着", opts: ["固着", "退行", "抑圧", "反動形成"], exp: "どの段階で固着したかによって、特有のパーソナリティが形成されると考えられています。" },
+      { id: 58, ch: 6, cat: "赤文字", q: "男根期に男児が母親に性的愛着を抱き父親に敵意を抱く特徴的な状態を何と呼ぶか。", ans: "エディプス・コンプレックス", opts: ["エディプス・コンプレックス", "エレクトラ・コンプレックス", "去勢不安", "ペニス羨望"], exp: "古代ギリシャの戯曲「エディプス王」にちなんでフロイトが提唱しました。" },
+      { id: 59, ch: 6, cat: "赤文字", q: "局所論と構造論の2つの理論からなる、人間の精神の構造に関する仮説を何と呼ぶか。", ans: "心的装置論", opts: ["心的装置論", "防衛機制", "対象関係論", "交流分析"], exp: "意識・前意識・無意識の局所論と、エス・自我・超自我の構造論からなります。" },
+      { id: 60, ch: 6, cat: "赤文字", q: "構造論において、快楽原則に従いリビドーの貯蔵庫となる要素は何か。", ans: "エス（イド）", opts: ["エス（イド）", "自我（エゴ）", "超自我（スーパーエゴ）", "無意識"], exp: "欲求に従って快楽を求め、苦痛を避けようとする志向性を持つと定義されます。" },
+      { id: 61, ch: 6, cat: "赤文字", q: "構造論において、良心・道徳・倫理・ルールなど後天的に形成される要素は何か。", ans: "超自我（スーパーエゴ）", opts: ["超自我（スーパーエゴ）", "エス（イド）", "自我（エゴ）", "前意識"], exp: "両親などから後天的に獲得される道徳・良心・ルール・法律です。" },
+      { id: 62, ch: 6, cat: "赤文字", q: "構造論において、現実原則に基づいてエスと超自我を橋渡しする要素は何か。", ans: "自我（エゴ）", opts: ["自我（エゴ）", "エス（イド）", "超自我（スーパーエゴ）", "意識"], exp: "現実社会に合わせて自分自身をコントロールする役割を担います。" },
+      { id: 63, ch: 6, cat: "赤文字", q: "過去の体験が現在の対人関係の中に反復強迫的に持ち越されることを何と呼ぶか。", ans: "感情転移", opts: ["感情転移", "投影", "同一視", "逆転移"], exp: "陽性転移・陰性転移および専門家側の逆転移があります。" },
+      { id: 64, ch: 6, cat: "赤文字", q: "専門家が自らの精神分析を受け、未解決の過去の対人関係上の問題を解決するステップを何と呼ぶか。", ans: "教育分析", opts: ["教育分析", "自己分析", "スーパービジョン", "コンサルテーション"], exp: "逆転移に振り回されないために専門家が受ける精神分析です。" },
+      { id: 65, ch: 6, cat: "赤文字", q: "不安や罪悪感などを弱めたり回避したりして心理的安定を保つ無意識の心理作用を何と呼ぶか。", ans: "防衛機制", opts: ["防衛機制", "適応機制", "コーピング", "補償"], exp: "抑圧・反動形成・投影・昇華・合理化など様々な種類があります。" },
+      { id: 66, ch: 6, cat: "赤文字", q: "メラニー・クラインが提唱した、乳幼児の段階から存在している防衛機制を何と呼ぶか。", ans: "原始的防衛機制", opts: ["原始的防衛機制", "高次防衛機制", "二次防衛機制", "適応的防衛機制"], exp: "分裂→投影性同一視→理想化・脱価値化→躁的防衛の4つからなります。" },
+      { id: 67, ch: 6, cat: "赤文字", q: "マーラーが提唱した、乳幼児期からの母子関係の5段階からなる理論を何と呼ぶか。", ans: "分離個体化理論", opts: ["分離個体化理論", "心理-性的発達理論", "愛着理論", "欲求階層説"], exp: "正常な自閉期〜再接近期の5段階を経て対象恒常性が達成されます。" },
+      { id: 68, ch: 6, cat: "赤文字", q: "イギリスのウィニコットが提唱した、毛布やタオルなど乳幼児が特別な愛着を寄せる無生物の対象を何と呼ぶか。", ans: "移行対象", opts: ["移行対象", "対象恒常性", "自己対象", "安全基地"], exp: "母親の象徴的代理として子どもの情緒を安定させる機能を持ちます。" },
+      { id: 69, ch: 6, cat: "赤文字", q: "愛着のある対象を喪失した結果生じる心理的過程（悲嘆を捉え直す心の仕事）を何と呼ぶか。", ans: "喪の作業（モーニング・ワーク）", opts: ["喪の作業（モーニング・ワーク）", "対象喪失", "両価的感情", "カタルシス"], exp: "フロイトが提唱し、両価的感情（アンビバレンス）を乗り越える過程を指します。" },
+      { id: 70, ch: 6, cat: "赤文字", q: "エリック・バーンによって開発された、人と人の交流に関する理論と技法は何か。", ans: "交流分析", opts: ["交流分析", "箱庭療法", "遊戯療法", "精神分析"], exp: "「今、ここ」に着目しこれからの自分を変えていく手法です。" },
+      { id: 71, ch: 6, cat: "赤文字", q: "カール・グスタフ・ユングが創始した心理学は何か。", ans: "分析心理学（ユング心理学）", opts: ["分析心理学（ユング心理学）", "個人心理学", "人間性心理学", "認知心理学"], exp: "フロイトと袂を分かった後、ユングが創始した心理学です。" },
+      { id: 72, ch: 6, cat: "赤文字", q: "ユングが提唱した、集合的無意識における共通性を生み出す「元となる型」を何と呼ぶか。", ans: "元型（アーキタイプ）", opts: ["元型（アーキタイプ）", "ペルソナ", "シャドウ", "セルフ"], exp: "シャドウ・ペルソナ・アニマ・アニムス・セルフなどが代表的です。" },
+      { id: 73, ch: 6, cat: "小テスト", q: "精神分析学において重要であるとされている性的エネルギー（性的衝動）のことを何と呼ぶか。", ans: "リビドー", opts: ["リビドー", "カタルシス", "エス", "自我"], exp: "小テスト1の通りです。" },
+      { id: 74, ch: 6, cat: "小テスト", q: "精神分析学において、局所論と構造論の2つから構成される理論を何と呼ぶか。", ans: "心的装置論", opts: ["心的装置論", "防衛機制", "交流分析", "分離個体化理論"], exp: "小テスト2の通りです。" },
+      { id: 75, ch: 6, cat: "小テスト", q: "原始的防衛機制の概念を提唱したのは誰か。", ans: "メラニー・クライン", opts: ["メラニー・クライン", "アンナ・フロイト", "マーガレット・マーラー", "カレン・ホーナイ"], exp: "児童分析の過程でメラニー・クラインが提唱しました。" },
+      { id: 76, ch: 6, cat: "小テスト", q: "エリック・バーンによって開発された心理療法は何か。", ans: "交流分析", opts: ["交流分析", "箱庭療法", "遊戯療法", "自由連想法"], exp: "小テスト4の通りです。" },
+      { id: 77, ch: 6, cat: "小テスト", q: "ユングが提唱した元型（アーキタイプ）において、男性が抱く女性像や女性的性質のことを何と呼ぶか。", ans: "アニマ", opts: ["アニマ", "アニムス", "ペルソナ", "シャドウ"], exp: "男性が抱く女性像がアニマ、女性が抱く男性像がアニムスです。" },
+
+      // 第07章：来談者中心療法（全19問）
+      { id: 78, ch: 7, cat: "赤文字", q: "個人の中に存在するあらゆる可能性を自律的に実現していくことを指す、人間性心理学の重要キーワードは何か。", ans: "自己実現", opts: ["自己実現", "個性化", "実現傾向", "至高体験"], exp: "本来の自分自身に向かって積極的に進んでいくことを指します。" },
+      { id: 79, ch: 7, cat: "赤文字", q: "自己実現という概念を人間性心理学の分野に本格的に導入した人物は誰か。", ans: "アブラハム・マズロー", opts: ["アブラハム・マズロー", "クルト・ゴールドシュタイン", "カール・ロジャーズ", "ユージン・ジェンドリン"], exp: "マズローが欲求階層説とともに人間性心理学へ本格的に導入しました。" },
+      { id: 80, ch: 7, cat: "赤文字", q: "マズローの欲求階層説において、自己実現へと進むための上位の欲求を何と呼ぶか。", ans: "成長欲求", opts: ["成長欲求", "欠乏欲求", "生理的欲求", "安全欲求"], exp: "下位の欠乏欲求が満たされて初めて出現する上位の欲求です。" },
+      { id: 81, ch: 7, cat: "赤文字", q: "マズローの欲求階層説において、下位にある生理的欲求・安全欲求・所属と愛情の欲求などを何と呼ぶか。", ans: "欠乏欲求", opts: ["欠乏欲求", "成長欲求", "承認欲求", "自己実現欲求"], exp: "生命維持のための基礎的欲求・社会的欲求を指します。" },
+      { id: 82, ch: 7, cat: "赤文字", q: "来談者中心療法を創始した心理学者は誰か。", ans: "カール・ロジャーズ", opts: ["カール・ロジャーズ", "アブラハム・マズロー", "ユージン・ジェンドリン", "アルフレッド・アドラー"], exp: "非指示的アプローチから来談者中心療法を創始しました。" },
+      { id: 83, ch: 7, cat: "赤文字", q: "ロジャーズが提唱した、あらゆる生物が自らを維持し強化する方向に全能力を発揮しようとする傾向は何か。", ans: "実現傾向", opts: ["実現傾向", "自己実現", "成長欲求", "自己一致"], exp: "来談者中心療法の中核的な概念の1つです。" },
+      { id: 84, ch: 7, cat: "赤文字", q: "来談者中心療法における3つの基本的態度の1つで、「自己概念が一致している状態」を指す用語は何か。", ans: "純粋性", opts: ["純粋性", "無条件の肯定", "共感的理解", "受容"], exp: "カウンセラー自身が自己理解できており一致している状態を指します。" },
+      { id: 85, ch: 7, cat: "赤文字", q: "基本的態度の1つで、何の条件もなく受け入れる態度（受容）を何と呼ぶか。", ans: "無条件の肯定", opts: ["無条件の肯定", "純粋性", "共感的理解", "感情の反射"], exp: "「同じ経験があるから」などの前提条件をつけずに受け入れる態度です。" },
+      { id: 86, ch: 7, cat: "赤文字", q: "基本的態度の1つで、クライアントと同じように考え、感じ、理解することを何と呼ぶか。", ans: "共感的理解", opts: ["共感的理解", "同情", "純粋性", "無条件の肯定"], exp: "クライアントの内的照合枠を理解することであり、同情とは異なります。" },
+      { id: 87, ch: 7, cat: "赤文字", q: "基本的態度の1つである無条件の肯定を具体的な行動とした技法は何か。", ans: "受容", opts: ["受容", "繰り返し", "感情の反射", "感情の明確化"], exp: "うなずき・相槌や「なるほど」「そうですか」などの表現で示します。" },
+      { id: 88, ch: 7, cat: "赤文字", q: "クライアントの述べた内容に含まれる感情語を共感的に理解しながら受け取り、繰り返し返す技法は何か。", ans: "感情の反射", opts: ["感情の反射", "繰り返し", "受容", "感情の明確化"], exp: "ネガティブだけでなくポジティブな感情語にも実施します。" },
+      { id: 89, ch: 7, cat: "赤文字", q: "クライアントの述べる内容から、より具体的に感情を明確にする技法は何か。", ans: "感情の明確化", opts: ["感情の明確化", "感情の反射", "繰り返し", "受容"], exp: "曖昧な表現を具体的に確認し、自己理解と気づきを促します。" },
+      { id: 90, ch: 7, cat: "赤文字", q: "ユージン・ジェンドリンが開発した、体験過程を明確化する技法は何か。", ans: "フォーカシング", opts: ["フォーカシング", "交流分析", "エンカウンター・グループ", "遊戯療法"], exp: "身体感覚（フェルトセンス）に注意を向け言葉やイメージと照合します。" },
+      { id: 91, ch: 7, cat: "赤文字", q: "ロジャーズが検討した、7〜20人程度の参加者とファシリテーターで行う集中的グループ体験を何と呼ぶか。", ans: "エンカウンター・グループ", opts: ["エンカウンター・グループ", "グループワーク", "集団精神療法", "セルフヘルプ・グループ"], exp: "BEG（非構成的）とSEG（構成的）の2種類があります。" },
+      { id: 92, ch: 7, cat: "小テスト", q: "生理心理学者や脳神経学者のクルト・ゴールドシュタインが心理学・精神医学の分野に導入したとされる用語は何か。", ans: "自己実現", opts: ["自己実現", "実現傾向", "至高体験", "自己一致"], exp: "「自己実現」を心理学・精神医学の分野に最初に導入した人物です。" },
+      { id: 93, ch: 7, cat: "小テスト", q: "フォーカシングを開発したのは誰か。", ans: "ユージン・ジェンドリン", opts: ["ユージン・ジェンドリン", "カール・ロジャーズ", "アブラハム・マズロー", "カール・グスタフ・ユング"], exp: "ロジャーズのもとで学んだユージン・ジェンドリンが開発しました。" },
+      { id: 94, ch: 7, cat: "小テスト", q: "フォーカシングにおいて、クライアントに身体感覚に合致する言葉やイメージなどに注意を向けさせるステップを何と呼ぶか。", ans: "ハンドル", opts: ["ハンドル", "フェルトセンス", "共鳴させる", "空間を作る"], exp: "小テスト3の通りです。" },
+      { id: 95, ch: 7, cat: "小テスト", q: "エンカウンター・グループは、一般的に何人程度の参加者で実施されるものか。", ans: "7〜20人程度", opts: ["7〜20人程度", "2〜4人程度", "30〜50人程度", "50〜100人程度"], exp: "一般的に7〜20人程度の少人数で実施されます。" },
+      { id: 96, ch: 7, cat: "小テスト", q: "構成的エンカウンター・グループ（SEG）において実施される簡単なゲームのことを何と呼ぶか。", ans: "エクササイズ", opts: ["エクササイズ", "ハンドル", "ワークシート", "アセスメント"], exp: "事前に決めたエクササイズを通して関係性を構築します。" },
+
+      // 第08章：心理カウンセリング総論（全7問）
+      { id: 97, ch: 8, cat: "赤文字", q: "心理カウンセリングにおける、精神疾患の症状が一時的あるいは継続的に軽減した状態を何というか。", ans: "寛解", opts: ["寛解", "完治", "治癒", "再発"], exp: "再発の可能性があるため、完治・治癒ではなく「寛解」を用います。" },
+      { id: 98, ch: 8, cat: "赤文字", q: "メンタルケア心理士の学習範囲に含まれない、認知行動療法などの具体的な手法を用いた療法の総称は何か。", ans: "指示的療法", opts: ["指示的療法", "非指示的療法", "来談者中心療法", "精神分析療法"], exp: "認知行動療法などの指示的療法の具体的手法はメンタルケア心理専門士の範囲です。" },
+      { id: 99, ch: 8, cat: "ケーススタディ", q: "精神科医Bがパロキセチンとトリアゾラムを処方したことから、クライアントAにはどの症状があると推測されるか。", ans: "抑うつ・不眠", opts: ["抑うつ・不眠", "幻覚・妄想", "パニック発作・めまい", "過食・嘔吐"], exp: "パロキセチンはSSRI（抗うつ薬）、トリアゾラムは超短時間型の睡眠薬です。" },
+      { id: 100, ch: 8, cat: "ケーススタディ", q: "食欲減退・不眠・罪責感・集中力の減退が1か月前から続いているクライアントAの、DSM-5に基づく見立ては何か。", ans: "うつ病", opts: ["うつ病", "双極性障害", "統合失調症", "不安障害"], exp: "うつ病（DSM-5）の主な診断基準に該当します。" },
+      { id: 101, ch: 8, cat: "ケーススタディ", q: "うつ病（DSM-5）の重症度を把握するための心理アセスメントとして適切な心理検査はどれか。", ans: "BDI-Ⅱ（ベック抑うつ質問票）", opts: ["BDI-Ⅱ（ベック抑うつ質問票）", "WAIS-Ⅳ", "ロールシャッハ・テスト", "P-Fスタディ"], exp: "ほかにもCES-DやSDSなどが適切です。" },
+      { id: 102, ch: 8, cat: "ケーススタディ", q: "心理検査を実施した際、一般的にクライアントに伝えるべき対応として適切なのはどれか。", ans: "初期の検査結果は伝えず、経過後に再度実施して変化を比較して伝える", opts: ["初期の検査結果は伝えず、経過後に再度実施して変化を比較して伝える", "初回実施後すぐに点数と病名を断定して伝える", "検査結果は一切誰にも共有せず破棄する", "家族にのみ先に点数を伝える"], exp: "初回と2回目を並べて提示することで、改善や変化を目に見える形で理解できます。" },
+      { id: 103, ch: 8, cat: "ケーススタディ", q: "罪責感・罪悪感を訴えるクライアントAに対し、心理カウンセラーが伝えるべき科学的な説明として適切なのはどれか。", ans: "ストレスなどでセロトニンやノルアドレナリンが減少し誰にでも起き得る状態であり、自分を責める必要はない", opts: ["ストレスなどでセロトニンやノルアドレナリンが減少し誰にでも起き得る状態であり、自分を責める必要はない", "気合や努力が足りないため前向きに考えるよう指導する", "過去の幼少期のトラウマが唯一の原因であると断定する", "薬を飲めばすぐに性格が変わると伝える"], exp: "脳や神経の機能異常が原因であることを分かりやすく伝え、不要な罪責感を軽減します。" }
+    ];
+
+    const STORAGE_KEY = 'kokoro2_counseling_2_progress';
+
+    let progress = {
+      masteredIds: [],
+      wrongIds: []
+    };
+
+    let currentSession = {
+      mode: 'all', // 'all', 'chapter', 'review'
+      chapterId: null,
+      label: '',
+      questions: [],
+      index: 0,
+      correctCount: 0,
+      answered: false,
+      currentShuffledOpts: []
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          progress.masteredIds = Array.isArray(parsed.masteredIds) ? parsed.masteredIds : [];
+          progress.wrongIds = Array.isArray(parsed.wrongIds) ? parsed.wrongIds : [];
+        }
+      } catch (e) {
+        console.error('Failed to load progress:', e);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch (e) {
+        console.error('Failed to save progress:', e);
+      }
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function updateHomeUI() {
+      const total = QUESTIONS.length;
+      const mastered = progress.masteredIds.length;
+      const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+
+      document.getElementById('overall-percent').textContent = pct;
+      document.getElementById('overall-mastered').textContent = mastered;
+      document.getElementById('overall-bar').style.width = `${pct}%`;
+
+      const wrongCount = progress.wrongIds.length;
+      document.getElementById('wrong-count').textContent = wrongCount;
+      document.getElementById('review-btn').disabled = wrongCount === 0;
+
+      // Render chapters
+      const list = document.getElementById('chapter-list');
+      list.innerHTML = '';
+      CHAPTERS.forEach(ch => {
+        const chQuestions = QUESTIONS.filter(q => q.ch === ch.id);
+        const chTotal = chQuestions.length;
+        const chMastered = chQuestions.filter(q => progress.masteredIds.includes(q.id)).length;
+        const chPct = chTotal > 0 ? Math.round((chMastered / chTotal) * 100) : 0;
+
+        const btn = document.createElement('button');
+        btn.className = 'w-full bg-white hover:bg-slate-50 border border-slate-200/80 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3 text-left transition active:scale-[0.99]';
+        btn.onclick = () => startChapterQuiz(ch.id);
+        btn.innerHTML = `
+          <div>
+            <div class="text-sm sm:text-base font-bold text-[#0f4c5c]">${ch.title}</div>
+            <div class="text-xs text-slate-500 mt-0.5">全${chTotal}問からランダムに最大20問出題</div>
+          </div>
+          <span class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-full ${chPct === 100 ? 'bg-teal-50 text-teal-700 border border-teal-200' : 'bg-sky-50 text-sky-700 border border-sky-200'}">
+            習得 ${chPct}% (${chMastered}/${chTotal})
+          </span>
+        `;
+        list.appendChild(btn);
+      });
+    }
+
+    function startAllRandomQuiz() {
+      const selected = shuffle(QUESTIONS).slice(0, 20);
+      beginSession('all', null, '全章ランダム（20問）', selected);
+    }
+
+    function startChapterQuiz(chId) {
+      const ch = CHAPTERS.find(c => c.id === chId);
+      const selected = shuffle(QUESTIONS.filter(q => q.ch === chId)).slice(0, 20);
+      beginSession('chapter', chId, ch ? ch.title : `第${chId}章`, selected);
+    }
+
+    function startReviewQuiz() {
+      const wrongQs = QUESTIONS.filter(q => progress.wrongIds.includes(q.id));
+      if (wrongQs.length === 0) return;
+      const selected = shuffle(wrongQs);
+      beginSession('review', null, `誤答復習モード（${selected.length}問）`, selected);
+    }
+
+    function retrySameQuiz() {
+      if (currentSession.mode === 'all') {
+        startAllRandomQuiz();
+      } else if (currentSession.mode === 'chapter') {
+        startChapterQuiz(currentSession.chapterId);
+      } else {
+        startReviewQuiz();
+      }
+    }
+
+    function beginSession(mode, chapterId, label, questions) {
+      currentSession = {
+        mode,
+        chapterId,
+        label,
+        questions,
+        index: 0,
+        correctCount: 0,
+        answered: false,
+        currentShuffledOpts: []
+      };
+
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('result-view').classList.add('hidden');
+      document.getElementById('quiz-view').classList.remove('hidden');
+      document.getElementById('header-back-btn').classList.remove('hidden');
+
+      document.getElementById('quiz-mode-badge').textContent = label;
+      document.getElementById('quiz-total-count').textContent = questions.length;
+
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderQuestion() {
+      const q = currentSession.questions[currentSession.index];
+      const ch = CHAPTERS.find(c => c.id === q.ch);
+
+      document.getElementById('quiz-current-index').textContent = currentSession.index + 1;
+      const pct = ((currentSession.index + 1) / currentSession.questions.length) * 100;
+      document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('quiz-chapter-label').textContent = ch ? ch.title : '';
+
+      const catBadge = document.getElementById('quiz-category-badge');
+      catBadge.textContent = q.cat;
+      if (q.cat === '赤文字') {
+        catBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+      } else if (q.cat === '小テスト') {
+        catBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200';
+      } else {
+        catBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+      }
+
+      document.getElementById('quiz-question-text').textContent = q.q;
+      document.getElementById('feedback-box').classList.add('hidden');
+
+      currentSession.answered = false;
+      currentSession.currentShuffledOpts = shuffle(q.opts);
+
+      const container = document.getElementById('choices-container');
+      container.innerHTML = '';
+      const labels = ['A', 'B', 'C', 'D'];
+      currentSession.currentShuffledOpts.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn w-full flex items-center gap-3 p-3.5 sm:p-4 rounded-xl border-2 border-slate-200 bg-white text-left font-medium text-sm sm:text-base text-slate-800';
+        btn.dataset.opt = optText;
+        btn.onclick = () => selectChoice(btn, optText);
+        btn.innerHTML = `
+          <span class="shrink-0 w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center">${labels[idx]}</span>
+          <span class="leading-snug">${optText}</span>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function selectChoice(clickedBtn, selectedText) {
+      if (currentSession.answered) return;
+      currentSession.answered = true;
+
+      const q = currentSession.questions[currentSession.index];
+      const isCorrect = selectedText === q.ans;
+
+      // Update progress
+      if (isCorrect) {
+        currentSession.correctCount += 1;
+        if (!progress.masteredIds.includes(q.id)) {
+          progress.masteredIds.push(q.id);
+        }
+        progress.wrongIds = progress.wrongIds.filter(id => id !== q.id);
+      } else {
+        if (!progress.wrongIds.includes(q.id)) {
+          progress.wrongIds.push(q.id);
+        }
+      }
+      saveProgress();
+
+      // Highlight buttons
+      const allBtns = document.querySelectorAll('#choices-container button');
+      allBtns.forEach(btn => {
+        btn.disabled = true;
+        const opt = btn.dataset.opt;
+        if (opt === q.ans) {
+          btn.className = 'choice-btn w-full flex items-center gap-3 p-3.5 sm:p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-left font-bold text-sm sm:text-base text-emerald-900';
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.className = 'choice-btn w-full flex items-center gap-3 p-3.5 sm:p-4 rounded-xl border-2 border-rose-500 bg-rose-50 text-left font-bold text-sm sm:text-base text-rose-900';
+        } else {
+          btn.className = 'choice-btn w-full flex items-center gap-3 p-3.5 sm:p-4 rounded-xl border-2 border-slate-200 bg-slate-50 text-left font-medium text-sm sm:text-base text-slate-400';
+        }
+      });
+
+      // Feedback
+      const banner = document.getElementById('feedback-banner');
+      const icon = document.getElementById('feedback-icon');
+      const text = document.getElementById('feedback-text');
+      if (isCorrect) {
+        banner.className = 'p-3.5 rounded-xl font-bold text-sm sm:text-base flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800';
+        icon.textContent = '〇';
+        text.textContent = '正解！';
+      } else {
+        banner.className = 'p-3.5 rounded-xl font-bold text-sm sm:text-base flex items-center gap-2 bg-rose-50 border border-rose-200 text-rose-800';
+        icon.textContent = '×';
+        text.textContent = `不正解… 正解は「${q.ans}」`;
+      }
+
+      document.getElementById('feedback-exp').textContent = q.exp;
+      document.getElementById('feedback-box').classList.remove('hidden');
+
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.textContent = currentSession.index === currentSession.questions.length - 1
+        ? '結果を見る ▶'
+        : '次の問題へ ▶';
+    }
+
+    function nextQuestion() {
+      if (!currentSession.answered) return;
+      if (currentSession.index < currentSession.questions.length - 1) {
+        currentSession.index += 1;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById('quiz-view').classList.add('hidden');
+      document.getElementById('result-view').classList.remove('hidden');
+
+      const total = currentSession.questions.length;
+      const correct = currentSession.correctCount;
+      const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      document.getElementById('result-percent').textContent = pct;
+      document.getElementById('result-correct').textContent = correct;
+      document.getElementById('result-total').textContent = total;
+
+      const msg = document.getElementById('result-message');
+      if (pct === 100) {
+        msg.textContent = '全問正解！素晴らしい理解度です。この調子で本番も頑張りましょう！';
+      } else if (pct >= 80) {
+        msg.textContent = '合格圏内です！間違えた問題を復習してさらに定着させましょう。';
+      } else {
+        msg.textContent = 'お疲れ様でした！誤答復習モードで苦手箇所を重点的に克服しましょう。';
+      }
+
+      const reviewBtn = document.getElementById('result-review-btn');
+      if (progress.wrongIds.length > 0) {
+        reviewBtn.classList.remove('hidden');
+        reviewBtn.textContent = `間違えた問題を復習する（${progress.wrongIds.length}問）`;
+      } else {
+        reviewBtn.classList.add('hidden');
+      }
+
+      updateHomeUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showHome() {
+      document.getElementById('quiz-view').classList.add('hidden');
+      document.getElementById('result-view').classList.add('hidden');
+      document.getElementById('home-view').classList.remove('hidden');
+      document.getElementById('header-back-btn').classList.add('hidden');
+      updateHomeUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      progress = { masteredIds: [], wrongIds: [] };
+      saveProgress();
+      updateHomeUI();
+      closeResetModal();
+    }
+
+    // Keyboard shortcuts: 1-4 for choices, Enter for next
+    document.addEventListener('keydown', (e) => {
+      const quizVisible = !document.getElementById('quiz-view').classList.contains('hidden');
+      if (!quizVisible) return;
+
+      if (!currentSession.answered) {
+        if (['1', '2', '3', '4'].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          const btns = document.querySelectorAll('#choices-container button');
+          if (btns[idx]) btns[idx].click();
+        }
+      } else {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          nextQuestion();
+        }
+      }
+    });
+
+    window.onload = function () {
+      loadProgress();
+      updateHomeUI();
+    };
+  </script>
+</body>
+</html>

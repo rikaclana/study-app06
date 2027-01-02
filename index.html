@@ -57,7 +57,7 @@
       </div>
     </div>
     <button id="header-back-btn" type="button" class="hidden text-xs font-semibold text-gray-700 bg-white border border-gray-300 px-3 py-1.5 rounded-lg hover:bg-gray-50 transition">
-      トップへ戻る
+      ホームへ戻る
     </button>
   </header>
 
@@ -240,33 +240,50 @@
 
     <!-- RESULT VIEW -->
     <div id="result-view" class="hidden space-y-5 mt-2">
-      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-200 text-center space-y-4">
-        <div class="text-xs font-bold text-gray-500 tracking-wider uppercase">RESULT</div>
-        <h2 class="text-2xl font-extrabold text-gray-900">クイズ結果</h2>
-
-        <div class="py-2">
-          <div class="text-5xl font-black wine-text">
-            <span id="result-percent">0</span><span class="text-2xl font-bold ml-1">%</span>
-          </div>
-          <div class="text-sm sm:text-base font-bold text-gray-600 mt-1">
-            <span id="result-correct">0</span> / <span id="result-total">10</span> 問正解
-          </div>
+      <!-- Result Summary Card -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-200 text-center space-y-5">
+        <div id="result-mode-label" class="text-sm font-bold text-teal-700">
+          ランダム出題（10問）
         </div>
 
-        <p id="result-message" class="text-xs sm:text-sm text-gray-600 bg-gray-50 rounded-xl p-3 border border-gray-200">
-          現在の全103問中の習得済み問題数は <span id="result-mastered" class="font-bold wine-text">0</span> 問です。
+        <div class="flex items-baseline justify-center gap-1.5">
+          <span id="result-correct" class="text-5xl sm:text-6xl font-black text-slate-900 leading-none">0</span>
+          <span class="text-base sm:text-lg font-bold text-slate-400">/ <span id="result-total">10</span> 問正解</span>
+        </div>
+
+        <div>
+          <span id="result-accuracy-badge" class="inline-block px-4 py-1.5 rounded-full text-sm sm:text-base font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            正答率 <span id="result-percent">0</span>%
+          </span>
+        </div>
+
+        <p id="result-message" class="text-sm sm:text-base font-bold text-slate-800">
+          間違えた問題を確認して、もう一度復習しましょう。
         </p>
 
-        <div class="flex flex-col gap-2.5 pt-2">
-          <button id="result-review-btn" type="button" class="hidden w-full wine-bg text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition active:scale-[0.98]">
-            間違えた問題を復習する
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button id="result-retry-btn" type="button" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm shadow-sm transition active:scale-[0.98]">
+            もう一度挑戦
           </button>
-          <button id="result-retry-btn" type="button" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition active:scale-[0.98]">
-            同じモードでもう一度
+          <button id="result-review-btn" type="button" class="hidden px-6 py-3 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-sm shadow-sm transition active:scale-[0.98]">
+            今回間違えた問題を復習
           </button>
-          <button id="result-home-btn" type="button" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm py-3.5 rounded-xl transition active:scale-[0.98]">
-            トップへ戻る
+          <button id="result-home-btn" type="button" class="px-6 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-bold text-sm shadow-sm transition active:scale-[0.98]">
+            ホームへ戻る
           </button>
+        </div>
+      </div>
+
+      <!-- Wrong Answers & Explanations Section -->
+      <div id="result-wrong-section" class="hidden bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-1 h-5 rounded-full wine-bg shrink-0"></span>
+          <h3 class="text-base sm:text-lg font-extrabold text-rose-800">
+            今回間違えた問題と解説（<span id="result-wrong-count">0</span>問）
+          </h3>
+        </div>
+        <div id="result-wrong-list" class="space-y-4">
+          <!-- Populated by JS -->
         </div>
       </div>
     </div>
@@ -439,6 +456,7 @@
       count: 10,
       label: '',
       questions: [],
+      wrongItems: [],
       index: 0,
       correctCount: 0,
       answered: false,
@@ -567,6 +585,72 @@
         count: target,
         label: '全章ランダム（' + target + '問）',
         questions: selected,
+        wrongItems: [],
+        index: 0,
+        correctCount: 0,
+        answered: false,
+        shuffledOpts: []
+      };
+      beginQuiz();
+    }
+
+    function startChapterQuiz(chapterId) {
+      const chId = Number(chapterId);
+      const ch = CHAPTERS.find(function (c) { return c.id === chId; });
+      const chQuestions = QUESTIONS.filter(function (q) { return q.ch === chId; });
+      if (!ch || chQuestions.length === 0) return;
+
+      const selected = shuffle(chQuestions);
+      currentSession = {
+        mode: 'chapter',
+        chapterId: chId,
+        count: selected.length,
+        label: ch.title,
+        questions: selected,
+        wrongItems: [],
+        index: 0,
+        correctCount: 0,
+        answered: false,
+        shuffledOpts: []
+      };
+      beginQuiz();
+    }
+
+    function startReviewQuiz() {
+      const wrongQuestions = QUESTIONS.filter(function (q) {
+        return progress.wrongIds.indexOf(q.id) !== -1;
+      });
+      if (wrongQuestions.length === 0) return;
+
+      const selected = shuffle(wrongQuestions);
+      currentSession = {
+        mode: 'review',
+        chapterId: null,
+        count: selected.length,
+        label: '誤答復習（' + selected.length + '問）',
+        questions: selected,
+        wrongItems: [],
+        index: 0,
+        correctCount: 0,
+        answered: false,
+        shuffledOpts: []
+      };
+      beginQuiz();
+    }
+
+    function startSessionWrongReview() {
+      if (!currentSession.wrongItems || currentSession.wrongItems.length === 0) {
+        showHome();
+        return;
+      }
+      const selected = shuffle(currentSession.wrongItems.slice());
+      currentSession = {
+        mode: 'session_review',
+        chapterId: null,
+        count: selected.length,
+        label: '今回間違えた問題の復習（' + selected.length + '問）',
+        questions: selected,
+        wrongItems: [],
         index: 0,
         correctCount: 0,
         answered: false,
@@ -708,6 +792,7 @@
         }
         progress.wrongIds = progress.wrongIds.filter(function (id) { return id !== q.id; });
       } else {
+        currentSession.wrongItems.push(q);
         if (progress.wrongIds.indexOf(q.id) === -1) {
           progress.wrongIds.push(q.id);
         }
@@ -771,19 +856,77 @@
       const correct = currentSession.correctCount;
       const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
 
-      document.getElementById('result-percent').textContent = String(pct);
+      document.getElementById('result-mode-label').textContent = currentSession.label;
       document.getElementById('result-correct').textContent = String(correct);
       document.getElementById('result-total').textContent = String(total);
-      document.getElementById('result-mastered').textContent = String(progress.masteredIds.length);
+      document.getElementById('result-percent').textContent = String(pct);
+
+      const accBadge = document.getElementById('result-accuracy-badge');
+      const msgEl = document.getElementById('result-message');
+      if (pct >= 80) {
+        accBadge.className = 'inline-block px-4 py-1.5 rounded-full text-sm sm:text-base font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        msgEl.textContent = pct === 100
+          ? '全問正解です！素晴らしい習熟度です。'
+          : '合格圏内です！このまま習熟度100%を目指しましょう。';
+      } else if (pct >= 60) {
+        accBadge.className = 'inline-block px-4 py-1.5 rounded-full text-sm sm:text-base font-extrabold bg-amber-50 text-amber-700 border border-amber-200';
+        msgEl.textContent = '間違えた問題を確認して、もう一度復習しましょう。';
+      } else {
+        accBadge.className = 'inline-block px-4 py-1.5 rounded-full text-sm sm:text-base font-extrabold bg-rose-50 text-rose-700 border border-rose-200';
+        msgEl.textContent = '間違えた問題を確認して、もう一度復習しましょう。';
+      }
 
       const reviewBtn = document.getElementById('result-review-btn');
-      if (progress.wrongIds.length > 0) {
+      const wrongSection = document.getElementById('result-wrong-section');
+      const wrongList = document.getElementById('result-wrong-list');
+      const wrongItems = currentSession.wrongItems || [];
+
+      if (wrongItems.length > 0) {
         reviewBtn.classList.remove('hidden');
-        reviewBtn.style.display = 'block';
-        reviewBtn.textContent = '間違えた問題を復習する（' + progress.wrongIds.length + '問）';
+        reviewBtn.style.display = 'inline-block';
+        wrongSection.classList.remove('hidden');
+        wrongSection.style.display = 'block';
+        document.getElementById('result-wrong-count').textContent = String(wrongItems.length);
+
+        wrongList.innerHTML = '';
+        for (let i = 0; i < wrongItems.length; i++) {
+          const item = wrongItems[i];
+          const ch = CHAPTERS.find(function (c) { return c.id === item.ch; });
+          const card = document.createElement('div');
+          card.className = 'p-4 sm:p-5 rounded-xl bg-[#fffbfb] border border-rose-100 space-y-2.5';
+
+          const topRow = document.createElement('div');
+          topRow.className = 'flex flex-wrap items-center justify-between gap-2';
+
+          const chSpan = document.createElement('span');
+          chSpan.className = 'text-xs font-bold text-slate-600';
+          chSpan.textContent = ch ? ch.title : '第' + item.ch + '章';
+
+          const ansBadge = document.createElement('span');
+          ansBadge.className = 'text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full';
+          ansBadge.textContent = '正解：' + item.ans;
+
+          topRow.appendChild(chSpan);
+          topRow.appendChild(ansBadge);
+
+          const qText = document.createElement('p');
+          qText.className = 'text-sm sm:text-base font-bold text-slate-900 leading-relaxed';
+          qText.textContent = item.q;
+
+          const expBox = document.createElement('div');
+          expBox.className = 'bg-slate-50 border border-slate-100 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed';
+          expBox.textContent = item.exp;
+
+          card.appendChild(topRow);
+          card.appendChild(qText);
+          card.appendChild(expBox);
+          wrongList.appendChild(card);
+        }
       } else {
         reviewBtn.classList.add('hidden');
         reviewBtn.style.display = 'none';
+        wrongSection.classList.add('hidden');
+        wrongSection.style.display = 'none';
       }
 
       updateHomeUI();
@@ -832,7 +975,7 @@
 
       document.getElementById('review-btn').addEventListener('click', startReviewQuiz);
       document.getElementById('next-btn').addEventListener('click', nextQuestion);
-      document.getElementById('result-review-btn').addEventListener('click', startReviewQuiz);
+      document.getElementById('result-review-btn').addEventListener('click', startSessionWrongReview);
       document.getElementById('result-retry-btn').addEventListener('click', retrySameMode);
       document.getElementById('result-home-btn').addEventListener('click', showHome);
 

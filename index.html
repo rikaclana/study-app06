@@ -659,48 +659,6 @@
       beginQuiz();
     }
 
-    function startChapterQuiz(chapterId) {
-      const chId = Number(chapterId);
-      const ch = CHAPTERS.find(function (c) { return c.id === chId; });
-      const chQuestions = QUESTIONS.filter(function (q) { return q.ch === chId; });
-      if (!ch || chQuestions.length === 0) return;
-
-      const selected = shuffle(chQuestions);
-      currentSession = {
-        mode: 'chapter',
-        chapterId: chId,
-        count: selected.length,
-        label: ch.title,
-        questions: selected,
-        index: 0,
-        correctCount: 0,
-        answered: false,
-        shuffledOpts: []
-      };
-      beginQuiz();
-    }
-
-    function startReviewQuiz() {
-      const wrongQuestions = QUESTIONS.filter(function (q) {
-        return progress.wrongIds.indexOf(q.id) !== -1;
-      });
-      if (wrongQuestions.length === 0) return;
-
-      const selected = shuffle(wrongQuestions);
-      currentSession = {
-        mode: 'review',
-        chapterId: null,
-        count: selected.length,
-        label: '誤答復習（' + selected.length + '問）',
-        questions: selected,
-        index: 0,
-        correctCount: 0,
-        answered: false,
-        shuffledOpts: []
-      };
-      beginQuiz();
-    }
-
     function retrySameMode() {
       if (currentSession.mode === 'all') {
         startRandomQuiz(currentSession.count);
@@ -782,6 +740,16 @@
 
       const q = currentSession.questions[currentSession.index];
       const isCorrect = selectedText === q.ans;
+
+      if (!Array.isArray(currentSession.wrongItems)) {
+        currentSession.wrongItems = [];
+      }
+      if (!Array.isArray(progress.masteredIds)) {
+        progress.masteredIds = [];
+      }
+      if (!Array.isArray(progress.wrongIds)) {
+        progress.wrongIds = [];
+      }
 
       progress.totalAnswered += 1;
       if (isCorrect) {
